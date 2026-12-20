@@ -1,2 +1,1 @@
-# Bird-Guesser-
-guesses a bird and gives you a list of capable foods
+Created using the ImageAI libary variation YOLOv3.
