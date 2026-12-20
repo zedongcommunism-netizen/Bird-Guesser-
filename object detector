@@ -1,0 +1,182 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyNe5UkW9Ir+HM8HX8qZfKTC",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/zedongcommunism-netizen/Bird-Guesser-/blob/main/object%20detector\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 34,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "collapsed": true,
+        "id": "ZVkHujpRddT6",
+        "outputId": "6123879d-43a7-4b97-d1ec-ad779a4c9939"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Requirement already satisfied: ImageAI in /usr/local/lib/python3.13/dist-packages (3.0.3)\n"
+          ]
+        }
+      ],
+      "source": [
+        "!pip install ImageAI"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!wget https://github.com/OlafenwaMoses/ImageAI/releases/download/3.0.0-pretrained/yolov3.pt"
+      ],
+      "metadata": {
+        "collapsed": true,
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "umFYLRzTgWP8",
+        "outputId": "96c37faf-5f2b-4ebb-f5b9-d949792a7b6e"
+      },
+      "execution_count": 35,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "--2026-12-20 18:01:33--  https://github.com/OlafenwaMoses/ImageAI/releases/download/3.0.0-pretrained/yolov3.pt\n",
+            "Resolving github.com (github.com)... 20.29.134.23\n",
+            "Connecting to github.com (github.com)|20.29.134.23|:443... connected.\n",
+            "HTTP request sent, awaiting response... 302 Found\n",
+            "Location: https://release-assets.githubusercontent.com/github-production-release-asset/125932201/adc7efe4-b3ac-4710-8a05-0bfefa255bae?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-20T18%3A51%3A22Z&rscd=attachment%3B+filename%3Dyolov3.pt&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-20T17%3A50%3A39Z&ske=2026-12-20T18%3A51%3A22Z&sks=b&skv=2018-11-09&sig=7YRoK8bisUhTmhVVDwjxshhb417yJgkLD%2B%2BGeYXfwPA%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5Nzc5MzI5MywibmJmIjoxNzk3Nzg5NjkzLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.L1nit6ep_mIJFlBLxXFy3XO7fKJe_FMD-sMI0D-y_GE&response-content-disposition=attachment%3B%20filename%3Dyolov3.pt&response-content-type=application%2Foctet-stream [following]\n",
+            "--2026-12-20 18:01:33--  https://release-assets.githubusercontent.com/github-production-release-asset/125932201/adc7efe4-b3ac-4710-8a05-0bfefa255bae?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-20T18%3A51%3A22Z&rscd=attachment%3B+filename%3Dyolov3.pt&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-20T17%3A50%3A39Z&ske=2026-12-20T18%3A51%3A22Z&sks=b&skv=2018-11-09&sig=7YRoK8bisUhTmhVVDwjxshhb417yJgkLD%2B%2BGeYXfwPA%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5Nzc5MzI5MywibmJmIjoxNzk3Nzg5NjkzLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.L1nit6ep_mIJFlBLxXFy3XO7fKJe_FMD-sMI0D-y_GE&response-content-disposition=attachment%3B%20filename%3Dyolov3.pt&response-content-type=application%2Foctet-stream\n",
+            "Resolving release-assets.githubusercontent.com (release-assets.githubusercontent.com)... 185.199.108.133, 185.199.111.133, 185.199.110.133, ...\n",
+            "Connecting to release-assets.githubusercontent.com (release-assets.githubusercontent.com)|185.199.108.133|:443... connected.\n",
+            "HTTP request sent, awaiting response... 200 OK\n",
+            "Length: 248148565 (237M) [application/octet-stream]\n",
+            "Saving to: ‘yolov3.pt.1’\n",
+            "\n",
+            "yolov3.pt.1         100%[===================>] 236.65M  71.9MB/s    in 3.2s    \n",
+            "\n",
+            "2026-12-20 18:01:36 (73.6 MB/s) - ‘yolov3.pt.1’ saved [248148565/248148565]\n",
+            "\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from imageai.Detection import ObjectDetection"
+      ],
+      "metadata": {
+        "id": "chgw8VDRgZtv"
+      },
+      "execution_count": 36,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def detect_objects_on_road(input_path):\n",
+        "    detector = ObjectDetection()\n",
+        "    model_path = \"yolov3.pt\"\n",
+        "    detector.setModelTypeAsYOLOv3()\n",
+        "    detector.setModelPath(model_path)\n",
+        "    detector.loadModel()\n",
+        "\n",
+        "    detections = detector.detectObjectsFromImage(\n",
+        "        input_image=input_path,\n",
+        "        output_image_path=\"output_image.jpg\",\n",
+        "        minimum_percentage_probability=30\n",
+        "    )\n",
+        "    return detections"
+      ],
+      "metadata": {
+        "id": "eLQSd4tchUNd"
+      },
+      "execution_count": 37,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def analyze_objects(detections):\n",
+        "  yol_kulanicilari=[]\n",
+        "  for nesne in detections:\n",
+        "    if nesne[\"name\"] in [\"person\",\"truck\",\"train\",\"bus\",\"bicycle\"]:\n",
+        "      yol_kulanicilari.append(nesne[\"name\"])\n",
+        "  return yol_kulanicilari"
+      ],
+      "metadata": {
+        "id": "UMPOvlSDhU1A"
+      },
+      "execution_count": 38,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def rules():\n",
+        "  print(\"SafetyAI wishes you a pleasent ride\")\n",
+        "  print(\"Aside from the road info please make sure you're following the basic trafic rules\")\n",
+        "  print(analyze_objects(detect_objects_on_road(\"traficjam.jpg\")))"
+      ],
+      "metadata": {
+        "id": "TgmBibQNk0hW"
+      },
+      "execution_count": 39,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "rules()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "q7UdAKY9lo1E",
+        "outputId": "67ac988b-b17a-4412-8693-cf9bee63ea87"
+      },
+      "execution_count": 40,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "SafetyAI wishes you a pleasent ride\n",
+            "Aside from the road info please make sure you're following the basic trafic rules\n",
+            "[]\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
